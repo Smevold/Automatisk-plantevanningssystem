@@ -6,8 +6,8 @@
 
 #define TAG "MOISTURE"
 #define MOISTURE_ADC_CHANNEL ADC_CHANNEL_0  // GPIO0 on ESP32-C6
-#define DRY_VALUE   2800  // Raw ADC value in dry air – calibrate this
-#define WET_VALUE    800  // Raw ADC value in water – calibrate this
+#define DRY_VALUE   0  // Raw ADC value in dry air – calibrate this
+#define WET_VALUE    1400  // Raw ADC value in water – calibrate this
 
 void app_main(void)
 {
@@ -30,7 +30,7 @@ void app_main(void)
         ESP_ERROR_CHECK(adc_oneshot_read(adc_handle, MOISTURE_ADC_CHANNEL, &raw));
 
         // Map raw value to 0–100% (wetter = lower raw value on resistive sensors)
-        int moisture_pct = (DRY_VALUE - raw) * 100 / (DRY_VALUE - WET_VALUE);
+        int moisture_pct = (raw - DRY_VALUE) * 100 / (WET_VALUE - DRY_VALUE);
         if (moisture_pct < 0)   moisture_pct = 0;
         if (moisture_pct > 100) moisture_pct = 100;
 
